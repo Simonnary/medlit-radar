@@ -8,6 +8,8 @@
 
 MedLit Radar 是一个**独立、可单独部署**的开源项目，代码与数据均从零编写，不复制任何第三方项目的源码或数据集。它既可以直接作为个人/课题组的每日文献速递工具，也可以作为微信小程序「MED小屋」文献速递能力的参考后端。
 
+仓库地址：<https://github.com/Simonnary/medlit-radar>
+
 ## 功能
 
 - **PubMed 实时检索**：按关键词与时间范围（近 7 / 30 / 90 / 365 天）检索，E-utilities 分层拉取 `esearch → esummary → efetch`（摘要为 best-effort，失败不影响列表）。

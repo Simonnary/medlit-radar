@@ -32,6 +32,4 @@ MedLit Radar 的自行编写代码以 MIT License 发布，版权归 `MedLit Rad
 
 如在学术或项目文档中提及本工具，可引用：
 
-> MedLit Radar contributors. *MedLit Radar: a self-hosted biomedical literature radar* (v0.1.0) [Computer software]. 2026. https://github.com/your-org/medlit-radar
-
-（发布到 GitHub 后请将示例地址替换为实际仓库地址。）
+> MedLit Radar contributors. *MedLit Radar: a self-hosted biomedical literature radar* (v0.1.0) [Computer software]. 2026. https://github.com/Simonnary/medlit-radar
