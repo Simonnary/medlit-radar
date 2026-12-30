@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="MedLit Radar：开源的医学文献速递工具。检索 PubMed，生成中文标题，查询 EasyScholar 中科院分区与影响因子，支持阅读分诊和导出。" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>MedLit Radar · 医学文献速递</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="MedLit Radar 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="2" opacity=".35" />
+            <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="2" opacity=".6" />
+            <circle cx="24" cy="24" r="3.5" fill="currentColor" />
+            <path d="M24 24 37 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="35" cy="32" r="2.4" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MedLit Radar</strong>
+          <small>医学文献速递</small>
+        </span>
+      </a>
+      <div class="status-cluster" id="featureBadges" aria-live="polite">
+        <span class="status-pill is-neutral">正在连接服务…</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">BIOMEDICAL LITERATURE RADAR</p>
+          <h1 id="heroTitle">把最新医学文献，<br /><em>变成每日可读的速递。</em></h1>
+          <p class="lede">PubMed 检索 · 中文标题 · 分区与 IF · 分诊与导出</p>
+          <div class="hero-points" aria-label="核心特点">
+            <span class="hero-point">无需数据库</span>
+            <span class="hero-point">API Key 仅留服务端</span>
+            <span class="hero-point">MIT 开源 · 本地优先</span>
+          </div>
+        </div>
+
+        <div class="search-panel card">
+          <form id="searchForm" autocomplete="off">
+            <label class="sr-only" for="queryInput">检索关键词</label>
+            <div class="search-row">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" /><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+              </span>
+              <input id="queryInput" name="query" type="search" maxlength="160" placeholder="输入关键词，如 semaglutide / 肺癌免疫治疗" aria-describedby="searchHint" />
+              <button type="submit" class="btn btn-primary" id="searchBtn">
+                <span class="btn-label">搜索</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="refreshBtn" title="跳过缓存，重新向 PubMed 拉取最新结果">
+                <span aria-hidden="true">↻</span>
+                <span class="btn-label">刷新最新</span>
+              </button>
+            </div>
+            <p id="searchHint" class="input-hint">搜索会复用 10 分钟内的 PubMed 缓存；刷新最新会强制重新拉取。</p>
+          </form>
+
+          <div class="time-row">
+            <span class="row-label">时间范围</span>
+            <div class="chip-group" id="daysGroup" role="group" aria-label="时间范围">
+              <button type="button" class="chip" data-days="7">近 7 天</button>
+              <button type="button" class="chip" data-days="30">近 30 天</button>
+              <button type="button" class="chip" data-days="90">近 90 天</button>
+              <button type="button" class="chip" data-days="365">近 1 年</button>
+            </div>
+            <label class="limit-wrap" for="limitSelect">每次
+              <select id="limitSelect">
+                <option value="10">10 篇</option>
+                <option value="15">15 篇</option>
+                <option value="20">20 篇</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="quick-row">
+            <span class="row-label">试试</span>
+            <div class="quick-chips">
+              <button type="button" class="quick-chip" data-query="semaglutide">semaglutide</button>
+              <button type="button" class="quick-chip" data-query="hypertension">hypertension</button>
+              <button type="button" class="quick-chip" data-query="lung cancer immunotherapy">lung cancer immunotherapy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="文献速递工作区">
+        <div class="filter-bar card">
+          <div class="filter-line">
+            <div class="filter-group">
+              <span class="filter-label">中科院分区</span>
+              <div class="chip-group" id="casGroup" role="group" aria-label="中科院分区筛选">
+                <button type="button" class="chip" data-cas="all">全部</button>
+                <button type="button" class="chip" data-cas="1">1 区</button>
+                <button type="button" class="chip" data-cas="2">2 区</button>
+                <button type="button" class="chip" data-cas="3">3 区</button>
+                <button type="button" class="chip" data-cas="4">4 区</button>
+                <button type="button" class="chip" data-cas="none">未收录</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">影响因子</span>
+              <div class="chip-group" id="ifGroup" role="group" aria-label="影响因子筛选">
+                <button type="button" class="chip" data-if="all">全部</button>
+                <button type="button" class="chip" data-if="5">≥ 5</button>
+                <button type="button" class="chip" data-if="10">≥ 10</button>
+                <button type="button" class="chip" data-if="20">≥ 20</button>
+              </div>
+            </div>
+          </div>
+          <div class="filter-line filter-line-bottom">
+            <div class="filter-group">
+              <span class="filter-label">阅读分诊</span>
+              <div class="chip-group" id="triageGroup" role="group" aria-label="阅读状态筛选">
+                <button type="button" class="chip" data-triage="all">全部</button>
+                <button type="button" class="chip" data-triage="favorite">收藏</button>
+                <button type="button" class="chip" data-triage="readlater">待读</button>
+                <button type="button" class="chip" data-triage="read">已读</button>
+                <button type="button" class="chip" data-triage="ignored">忽略</button>
+              </div>
+            </div>
+            <div class="filter-group sort-group">
+              <label class="filter-label" for="sortSelect">排序</label>
+              <select id="sortSelect">
+                <option value="date">最新发表</option>
+                <option value="if-desc">IF 从高到低</option>
+                <option value="cas-asc">中科院分区优先</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button type="button" id="resetFiltersBtn" class="link-btn hidden">重置筛选</button>
+              <button type="button" id="exportMdBtn" class="btn btn-small btn-outline">导出 Markdown</button>
+              <button type="button" id="exportCsvBtn" class="btn btn-small btn-outline">CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="alertArea" class="alert-stack" aria-live="polite"></div>
+
+        <div class="result-head">
+          <div>
+            <h2 class="section-title">速递列表</h2>
+            <p id="resultMeta" class="result-meta">准备就绪</p>
+          </div>
+          <div class="result-stats" aria-label="结果统计">
+            <div class="stat"><span id="statTotal">—</span><small>检索结果</small></div>
+            <div class="stat"><span id="statShown">—</span><small>当前显示</small></div>
+            <div class="stat"><span id="statTriage">0</span><small>已标记</small></div>
+          </div>
+        </div>
+
+        <div id="results" class="paper-list" aria-live="polite"></div>
+
+        <div id="emptyState" class="empty-state card hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="28" cy="28" r="17" stroke="currentColor" stroke-width="3" /><path d="m41 41 13 13" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" /><path d="M21 28h14M28 21v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".55" /></svg>
+          </div>
+          <h3 id="emptyTitle">开始检索医学文献</h3>
+          <p id="emptyText">输入关键词并点击「搜索」，即可获得带中文标题、期刊分区与影响因子的文献速递。</p>
+          <div id="emptyActions" class="empty-actions"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>数据来源：NCBI PubMed（E-utilities）· 期刊指标：EasyScholar Open API。中科院分区与影响因子仅供参考，以官方发布为准；AI 翻译与速读内容仅供学习参考，不构成诊疗建议。</p>
+      <p class="footer-meta">MedLit Radar · MIT License · 本地优先，API Key 仅保存在服务端</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

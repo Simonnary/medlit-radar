@@ -1,0 +1,35 @@
+{
+  "name": "medlit-radar",
+  "version": "0.1.0",
+  "description": "Self-hosted biomedical literature radar: PubMed search, Chinese title translation, EasyScholar journal metrics, triage and export.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "check:public": "node scripts/check-public.js",
+    "check": "node --test && node scripts/check-public.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "keywords": [
+    "pubmed",
+    "literature",
+    "medical",
+    "easyscholar",
+    "journal-metrics",
+    "research"
+  ],
+  "files": [
+    "src",
+    "public",
+    "scripts",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ]
+}

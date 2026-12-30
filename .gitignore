@@ -1,0 +1,19 @@
+# local secrets
+.env
+.env.*
+!.env.example
+
+# local cache and logs
+.data/
+*.log
+npm-debug.log*
+
+# dependencies / editor / OS
+node_modules/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# coverage
+coverage/
